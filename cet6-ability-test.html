@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7FB">
+<title>六级考前能力自测</title>
+<style>
+  /* =========================================================
+     1. Design tokens & reset
+     ========================================================= */
+  :root {
+    --bg: #F6F7FB;
+    --surface: #FFFFFF;
+    --ink: #191B2C;
+    --ink-soft: #5F6374;
+    --ink-faint: #9599A9;
+    --line: #E9EAF2;
+    --primary: #4F46E5;
+    --primary-soft: #EEF0FF;
+    --gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+    --success: #25A97B;
+    --success-bg: #ECFDF5;
+    --success-line: #6CD3AD;
+    --danger: #DE5D68;
+    --danger-bg: #FFF1F2;
+    --danger-line: #F2A5AB;
+    --card-shadow: 0 8px 24px rgba(79, 70, 229, .08);
+    --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  summary {
+    font: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    color: inherit;
+  }
+
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, .24);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: rgba(99, 102, 241, .18);
+  }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  /* =========================================================
+     2. App frame & screen switching
+     ========================================================= */
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    padding: 22px 20px;
+    padding-top: calc(env(safe-area-inset-top) + 22px);
+    padding-right: max(20px, env(safe-area-inset-right));
+    padding-bottom: calc(env(safe-area-inset-bottom) + 22px);
+    padding-left: max(20px, env(safe-area-inset-left));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+
+  .screen::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  .screen.is-active {
+    display: flex;
+    flex-direction: column;
+    animation: screenIn 300ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .quiz-screen {
+    overflow: hidden;
+  }
+
+  @keyframes screenIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* =========================================================
+     3. Start screen
+     ========================================================= */
+  .start-screen {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .start-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex: 0 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--gradient);
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    box-shadow: 0 8px 18px rgba(99, 102, 241, .24);
+  }
+
+  .brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-copy strong {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: .04em;
+  }
+
+  .brand-copy span {
+    color: var(--ink-faint);
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: .02em;
+  }
+
+  .start-mode {
+    margin: 0;
+    color: #A4A7B4;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .13em;
+    white-space: nowrap;
+  }
+
+  .start-main {
+    position: relative;
+    flex: 0 0 auto;
+    margin-block: auto;
+    padding-block: 30px 24px;
+  }
+
+  .start-main::before {
+    content: "";
+    position: absolute;
+    top: 6%;
+    left: -96px;
+    z-index: -1;
+    width: 270px;
+    height: 270px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, .13) 0%, rgba(139, 92, 246, .06) 45%, transparent 72%);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 15px;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: .16em;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    border-radius: 99px;
+    background: var(--gradient);
+  }
+
+  .start-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.36;
+    letter-spacing: -.025em;
+  }
+
+  .start-title .title-accent {
+    display: inline-block;
+    padding-bottom: 2px;
+    color: var(--primary);
+    background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .start-subtitle {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 18px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .subtitle-main {
+    color: #36394D;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+
+  .start-brief {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 13px 14px;
+    border: 1px solid #ECEEF6;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .78);
+    box-shadow: 0 4px 14px rgba(46, 44, 88, .025);
+  }
+
+  .brief-dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, .08);
+  }
+
+  .start-brief p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    line-height: 1.72;
+  }
+
+  .brief-nowrap {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .start-footer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .primary-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--gradient);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .015em;
+    box-shadow: 0 12px 24px rgba(79, 70, 229, .22);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 200ms ease, filter 200ms ease;
+  }
+
+  .primary-button .button-arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .primary-button:active {
+    transform: scale(.98);
+    box-shadow: 0 7px 16px rgba(79, 70, 229, .2);
+  }
+
+  .start-hint {
+    margin: 0;
+    color: #9A9DAB;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    letter-spacing: .02em;
+  }
+
+  /* =========================================================
+     4. Quiz screen & question card
+     ========================================================= */
+  .quiz-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .question-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-height: 560px;
+    padding: 20px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    transform: translateX(0);
+    opacity: 1;
+    will-change: transform, opacity;
+    transition: transform 260ms ease-out, opacity 260ms ease-out;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+
+  .question-count {
+    margin: 0;
+    color: #7C8092;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+
+  .question-count strong {
+    color: #25283A;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count-divider {
+    padding-inline: 1px;
+    color: #C3C6D2;
+    font-weight: 500;
+  }
+
+  .type-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 24px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+
+  .progress-track {
+    flex: 0 0 auto;
+    height: 4px;
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #EEF0F6;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #6366F1 0%, #8B5CF6 100%);
+    transition: width .3s ease;
+  }
+
+  .card-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 24px;
+    padding-right: 2px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #DADCE8 transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 卡片完全归位之前，不让尚未显形的选项接收点击。 */
+  .question-card:not(.is-revealed) .card-content {
+    pointer-events: none;
+  }
+
+  .card-content::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .card-content::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: #DADCE8;
+  }
+
+  /* Card movement: leave 200ms, enter 260ms, then a 60ms settle. */
+  .question-card.card-prepare {
+    transform: translateX(60px);
+    opacity: 0;
+    transition: none;
+  }
+
+  .question-card.card-enter {
+    transform: translateX(0);
+    opacity: 1;
+    transition: transform 260ms ease-out, opacity 260ms ease-out;
+  }
+
+  .question-card.card-leave {
+    transform: translateX(-60px);
+    opacity: 0;
+    transition: transform 200ms ease-in, opacity 200ms ease-in;
+  }
+
+  .question-card.card-finish {
+    transform: translateY(-18px) scale(.985);
+    opacity: 0;
+    transition: transform 320ms ease-in, opacity 260ms ease-in;
+  }
+
+  .question-card.card-settle {
+    animation: cardSettle 60ms ease-out;
+  }
+
+  @keyframes cardSettle {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    48% {
+      transform: translateX(-2px);
+    }
+  }
+
+  /* Content cascade: stem first, then each of the four options. */
+  .reveal-item {
+    opacity: 0;
+    transform: translateY(8px);
+    will-change: transform, opacity;
+  }
+
+  .question-card.is-revealed .reveal-item {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 220ms ease-out, transform 220ms cubic-bezier(.22, 1, .36, 1);
+    transition-delay: calc(var(--stagger, 0) * 40ms);
+  }
+
+  .word-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .word-hint {
+    margin: 8px 0 0;
+    color: var(--ink-faint);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .sentence {
+    margin: 0;
+    color: #282B3E;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: .002em;
+    overflow-wrap: anywhere;
+  }
+
+  .blank {
+    display: inline-block;
+    width: 58px;
+    height: 1.05em;
+    margin: 0 4px;
+    vertical-align: -.12em;
+    border-bottom: 2px solid var(--primary);
+    border-radius: 1px;
+    background: linear-gradient(180deg, transparent 72%, rgba(99, 102, 241, .08) 72%);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 26px;
+    padding-bottom: 2px;
+  }
+
+  .option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    padding: 13px 38px 13px 13px;
+    border: 1.5px solid #E7E9F2;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #272A3D;
+    font-size: 16px;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 160ms cubic-bezier(.34, 1.56, .64, 1),
+      border-color 180ms ease,
+      background-color 180ms ease,
+      opacity 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .option::after {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    opacity: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    transform: translateY(-50%) scale(.72);
+    transition: opacity 160ms ease, transform 180ms cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  .option:active {
+    transform: scale(.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .question-card:not(.locked) .option:hover {
+      border-color: #C9C7F6;
+      background: #FCFCFF;
+    }
+  }
+
+  .option-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #F3F4F9;
+    color: #7B7F92;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .question-card.locked .option {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .question-card.locked .option:not(.is-correct):not(.is-wrong) {
+    opacity: .6;
+  }
+
+  .option.is-correct {
+    border-color: var(--success-line);
+    background: var(--success-bg);
+    box-shadow: 0 4px 12px rgba(37, 169, 123, .06);
+  }
+
+  .option.is-correct .option-badge {
+    background: var(--success);
+    color: #FFFFFF;
+  }
+
+  .option.is-correct::after {
+    content: "✓";
+    opacity: 1;
+    color: #15946A;
+    transform: translateY(-50%) scale(1);
+  }
+
+  .option.is-wrong {
+    border-color: var(--danger-line);
+    background: var(--danger-bg);
+  }
+
+  .option.is-wrong .option-badge {
+    background: var(--danger);
+    color: #FFFFFF;
+  }
+
+  .option.is-wrong::after {
+    content: "×";
+    opacity: 1;
+    color: var(--danger);
+    transform: translateY(-50%) scale(1);
+  }
+
+  /* =========================================================
+     5. Result screen
+     ========================================================= */
+  .result-screen {
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  .result-content {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  .result-card {
+    width: 100%;
+    padding: 26px 20px 20px;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+
+  .result-screen.is-active .result-card {
+    animation: resultReveal 380ms cubic-bezier(.22, 1, .36, 1) 40ms both;
+  }
+
+  @keyframes resultReveal {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .result-hero {
+    text-align: center;
+  }
+
+  .result-emoji {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 15px;
+    border-radius: 24px;
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255, 255, 255, .92), transparent 42%),
+      linear-gradient(135deg, #F1F0FF 0%, #F8F1FF 100%);
+    box-shadow: inset 0 0 0 1px rgba(99, 102, 241, .08), 0 10px 24px rgba(99, 102, 241, .08);
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  .result-kicker {
+    margin: 0 0 6px;
+    color: #9296A6;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .13em;
+  }
+
+  .result-score {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1;
+  }
+
+  .result-score strong {
+    color: var(--ink);
+    font-size: 56px;
+    font-weight: 800;
+    line-height: .96;
+    letter-spacing: -.055em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-score span {
+    color: #A2A5B3;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .result-accuracy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 12px 0 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #F2F1FF;
+    color: #7773B6;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .result-accuracy strong {
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .result-divider {
+    height: 1px;
+    margin: 22px 0 22px;
+    background: linear-gradient(90deg, transparent, #E9EAF2 18%, #E9EAF2 82%, transparent);
+  }
+
+  .result-label {
+    margin: 0;
+    color: #9A9DAC;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .13em;
+    text-align: center;
+  }
+
+  .level-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    margin: 9px 0 11px;
+    color: var(--primary);
+    font-size: clamp(26px, 7.2vw, 34px);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -.035em;
+    text-align: center;
+  }
+
+  .level-title .title-line {
+    display: block;
+    max-width: 100%;
+    color: var(--primary);
+    background: linear-gradient(135deg, #4338CA 0%, #4F46E5 42%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  /* 长称号自动降一级字号，保证每一行都完整、不出现断词。 */
+  .level-title.is-long {
+    font-size: clamp(22px, 6.2vw, 29px);
+    line-height: 1.34;
+  }
+
+  .level-comment {
+    max-width: 350px;
+    margin: 0 auto;
+    color: #626678;
+    font-size: 14px;
+    line-height: 1.75;
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  .advice-box {
+    margin-top: 22px;
+    padding: 14px 15px;
+    border: 1px solid #EDECFB;
+    border-radius: 16px;
+    background: #F8F7FE;
+  }
+
+  .advice-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: .06em;
+  }
+
+  .advice-label::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gradient);
+  }
+
+  .advice-text {
+    margin: 0;
+    color: #555A6C;
+    font-size: 13px;
+    line-height: 1.72;
+  }
+
+  .perfect-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid #DFF4EA;
+    border-radius: 14px;
+    background: #F5FDF9;
+  }
+
+  .perfect-check {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--success);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .perfect-note p {
+    margin: 0;
+    color: #4C7566;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  /* Collapsible wrong-answer review */
+  .review-panel {
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid #EBECF3;
+    border-radius: 16px;
+    background: #FFFFFF;
+  }
+
+  .review-panel summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 15px;
+    color: #333648;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .review-panel summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .review-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wrong-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 21px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #FFF0F1;
+    color: #D6535F;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .chevron {
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+    border-right: 1.5px solid #8F92A2;
+    border-bottom: 1.5px solid #8F92A2;
+    transform: rotate(45deg);
+    transition: transform 200ms ease;
+  }
+
+  .review-panel[open] .chevron {
+    transform: rotate(-135deg);
+  }
+
+  .review-list {
+    padding: 0 15px 4px;
+    border-top: 1px solid #F0F1F6;
+    animation: reviewIn 220ms ease-out both;
+  }
+
+  @keyframes reviewIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .review-item {
+    padding: 15px 0;
+    border-bottom: 1px dashed #EBECF3;
+  }
+
+  .review-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 10px;
+  }
+
+  .review-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .review-number {
+    color: #9498A8;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .03em;
+  }
+
+  .review-type {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #F3F3FB;
+    color: #6C6B96;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .review-question {
+    margin: 0 0 10px;
+    color: #303346;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.68;
+    overflow-wrap: anywhere;
+  }
+
+  .review-question .blank {
+    width: 40px;
+    border-bottom-width: 1.5px;
+  }
+
+  .answer-grid {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .answer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .answer-label {
+    flex: 0 0 58px;
+    color: #989BAA;
+  }
+
+  .answer-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .answer-value.is-wrong {
+    color: var(--danger);
+  }
+
+  .answer-value.is-correct {
+    color: #199A70;
+  }
+
+  .review-explanation {
+    margin: 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #F8F8FC;
+    color: #626677;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .review-explanation strong {
+    margin-right: 4px;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .retry-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 18px;
+    padding: 0 18px;
+    border: 1.5px solid #DCDAFF;
+    border-radius: 15px;
+    background: #FFFFFF;
+    color: var(--primary);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .01em;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .retry-button:active {
+    transform: scale(.985);
+    background: #F8F8FF;
+  }
+
+  .retry-icon {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .retry-button:hover {
+      border-color: #C7C3FF;
+      background: #FCFBFF;
+    }
+  }
+
+  .result-footnote {
+    margin: 13px 0 0;
+    color: #A0A3B1;
+    font-size: 10.5px;
+    line-height: 1.5;
+    text-align: center;
+    letter-spacing: .02em;
+  }
+
+  /* =========================================================
+     6. Desktop phone frame & short-screen tuning
+     ========================================================= */
+  @media (min-width: 640px) {
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(620px 480px at 18% 12%, rgba(99, 102, 241, .10), transparent 68%),
+        radial-gradient(700px 540px at 84% 88%, rgba(139, 92, 246, .08), transparent 68%),
+        #EEF0F7;
+    }
+
+    .app {
+      height: min(880px, calc(100vh - 48px));
+      height: min(880px, calc(100dvh - 48px));
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 32px;
+      box-shadow:
+        0 32px 80px rgba(39, 36, 91, .18),
+        0 2px 0 rgba(255, 255, 255, .7) inset;
+    }
+
+    .screen {
+      padding-top: calc(env(safe-area-inset-top) + 26px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 26px);
+    }
+
+    .start-mode {
+      font-size: 9.5px;
+    }
+
+    .question-card {
+      max-height: 570px;
+    }
+
+    .result-content {
+      padding-block: 4px;
+    }
+  }
+
+  @media (max-height: 640px) {
+    .start-main {
+      padding-block: 20px 16px;
+    }
+
+    .start-main::before {
+      width: 220px;
+      height: 220px;
+    }
+
+    .start-brief {
+      margin-top: 17px;
+    }
+
+    .card-content {
+      margin-top: 20px;
+    }
+
+    .options {
+      margin-top: 22px;
+    }
+
+    .result-emoji {
+      width: 62px;
+      height: 62px;
+      margin-bottom: 11px;
+      border-radius: 20px;
+      font-size: 30px;
+    }
+
+    .result-score strong {
+      font-size: 48px;
+    }
+
+    .result-divider {
+      margin-block: 17px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
+      transition-duration: .01ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+
+  <!-- 第 1 页 · 开始页 -->
+  <section class="screen start-screen is-active" id="startScreen" aria-labelledby="startTitle" aria-hidden="false">
+    <header class="start-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">6</span>
+        <div class="brand-copy">
+          <strong>CET-6</strong>
+          <span>考前能力自测</span>
+        </div>
+      </div>
+      <p class="start-mode" aria-hidden="true">QUICK CHECK</p>
+    </header>
+
+    <div class="start-main">
+      <p class="eyebrow">VOCABULARY &amp; GRAMMAR</p>
+      <h1 class="start-title" id="startTitle">六级考前<br><span class="title-accent">能力自测</span></h1>
+      <p class="start-subtitle">
+        <span class="subtitle-main">30 道题 · 约 5 分钟</span>
+        <span>测测你的词汇库还剩下多少</span>
+      </p>
+      <div class="start-brief">
+        <span class="brief-dot" aria-hidden="true"></span>
+        <p>全部单选，选完自动进入下一题，不可回退，<span class="brief-nowrap">凭第一直觉作答</span></p>
+      </div>
+    </div>
+
+    <footer class="start-footer">
+      <button class="primary-button" id="startButton" type="button">
+        <span>开始测试</span>
+        <span class="button-arrow" aria-hidden="true">→</span>
+      </button>
+      <p class="start-hint">不设倒计时，按自己的节奏来。</p>
+    </footer>
+  </section>
+
+  <!-- 第 2 页 · 答题页：始终只有一张题卡 -->
+  <section class="screen quiz-screen" id="quizScreen" aria-label="答题" aria-hidden="true">
+    <div class="quiz-stage">
+      <article class="question-card" id="questionCard">
+        <header class="card-header">
+          <p class="question-count">第 <strong id="questionNumber">1</strong> <span class="count-divider">/</span> 30 题</p>
+          <span class="type-pill" id="questionType">词汇</span>
+        </header>
+        <div class="progress-track" id="progressTrack" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="30" aria-valuenow="1">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="card-content" id="questionContent"></div>
+      </article>
+    </div>
+    <p class="sr-only" id="quizStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 第 3 页 · 结果页 -->
+  <section class="screen result-screen" id="resultScreen" aria-labelledby="resultTitle" aria-hidden="true">
+    <div class="result-content" id="resultContent"></div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     题库
+     选项顺序已打乱；answer 为正确选项下标（A8 / B8 / C7 / D7）。
+     type 只用于顶部标签，format 决定题干排版。
+  ------------------------------------------------------------------ */
+  const questions = [
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "ambiguous",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "雄心勃勃的",
+        "不合时宜的",
+        "模棱两可的",
+        "难以忘怀的"
+      ],
+      "answer": 2,
+      "explanation": "ambiguous 指“模棱两可的、含糊不清的”；ambitious 才是“雄心勃勃的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "inevitable",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "不可靠的",
+        "无法解释的",
+        "不可避免的",
+        "不情愿的"
+      ],
+      "answer": 2,
+      "explanation": "inevitable 表示“不可避免的”；inexplicable 才是“无法解释的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "deteriorate",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "剥夺",
+        "恶化",
+        "偏离",
+        "决定"
+      ],
+      "answer": 1,
+      "explanation": "deteriorate 意为“恶化、变差”；determine 是“决定”，deprive 是“剥夺”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "compensate",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "压缩",
+        "谴责",
+        "竞争",
+        "补偿"
+      ],
+      "answer": 3,
+      "explanation": "compensate 意为“补偿、弥补”；compete 才是“竞争”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "reluctant",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "多余的",
+        "相关的",
+        "可靠的",
+        "不情愿的"
+      ],
+      "answer": 3,
+      "explanation": "reluctant 指“不情愿的”；relevant 是“相关的”，reliable 是“可靠的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "comprehensive",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "有竞争力的",
+        "全面的",
+        "被压缩的",
+        "可理解的"
+      ],
+      "answer": 1,
+      "explanation": "comprehensive 是“全面的、综合的”；comprehensible 才是“可理解的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "negligible",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "不可预测的",
+        "值得注意的",
+        "不可否认的",
+        "微不足道的"
+      ],
+      "answer": 3,
+      "explanation": "negligible 指“微不足道的、可忽略的”；notable 才是“值得注意的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "en-zh",
+      "question": "skeptical",
+      "hint": "选出最接近的中文释义",
+      "options": [
+        "怀疑的",
+        "专业的",
+        "敏感的",
+        "壮观的"
+      ],
+      "answer": 0,
+      "explanation": "skeptical 表示“怀疑的”；spectacular 是“壮观的”，sensitive 是“敏感的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "zh-en",
+      "question": "短暂的、转瞬即逝的",
+      "hint": "选择对应的英文单词",
+      "options": [
+        "tentative",
+        "transparent",
+        "transient",
+        "tranquil"
+      ],
+      "answer": 2,
+      "explanation": "transient 意为“短暂的、转瞬即逝的”；transparent 是“透明的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "zh-en",
+      "question": "多才多艺的、多用途的",
+      "hint": "选择对应的英文单词",
+      "options": [
+        "versatile",
+        "vital",
+        "virtual",
+        "vertical"
+      ],
+      "answer": 0,
+      "explanation": "versatile 兼有“多才多艺的”与“多用途的”之意；vertical 是“垂直的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "zh-en",
+      "question": "提倡、拥护",
+      "hint": "选择对应的英文单词",
+      "options": [
+        "allocate",
+        "advocate",
+        "accumulate",
+        "aggravate"
+      ],
+      "answer": 1,
+      "explanation": "advocate 意为“提倡、拥护”；allocate 是“分配”，aggravate 是“加剧”。"
+    },
+    {
+      "type": "词汇",
+      "format": "zh-en",
+      "question": "仔细检查、细看",
+      "hint": "选择对应的英文单词",
+      "options": [
+        "summarize",
+        "scrutinize",
+        "standardize",
+        "sympathize"
+      ],
+      "answer": 1,
+      "explanation": "scrutinize 指“仔细检查、细看”，与名词 scrutiny 同源。"
+    },
+    {
+      "type": "词汇",
+      "format": "zh-en",
+      "question": "深刻的、意义深远的",
+      "hint": "选择对应的英文单词",
+      "options": [
+        "profitable",
+        "professional",
+        "proficient",
+        "profound"
+      ],
+      "answer": 3,
+      "explanation": "profound 表示“深刻的、意义深远的”；proficient 是“熟练的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "The new subway line will ____ the traffic pressure in the city center.",
+      "options": [
+        "ease",
+        "lease",
+        "seize",
+        "tease"
+      ],
+      "answer": 0,
+      "explanation": "ease 在此表示“缓解”，ease the traffic pressure 是常见搭配。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "Despite the heavy rain, the volunteers ____ to finish the cleanup work.",
+      "options": [
+        "arranged",
+        "commanded",
+        "demanded",
+        "managed"
+      ],
+      "answer": 3,
+      "explanation": "manage to do sth. 表示“设法做成某事”；arrange 通常指“安排”，不符合“冒雨完成”的语境。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "His explanation was so ____ that nobody could understand what he meant.",
+      "options": [
+        "vivid",
+        "vague",
+        "various",
+        "valid"
+      ],
+      "answer": 1,
+      "explanation": "vague 意为“含糊不清的”，与后文“没人能听懂”相呼应；vivid 是“生动的”。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "The company decided to ____ the meeting until next Monday.",
+      "options": [
+        "postpone",
+        "purchase",
+        "propose",
+        "pursue"
+      ],
+      "answer": 0,
+      "explanation": "postpone...until... 表示“把……推迟到……”；propose 是“提议”，purchase 是“购买”。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "Reading widely helps you ____ a large vocabulary.",
+      "options": [
+        "accumulate",
+        "accompany",
+        "acknowledge",
+        "accelerate"
+      ],
+      "answer": 0,
+      "explanation": "accumulate a large vocabulary 表示“积累大量词汇”；accelerate 是“加速”。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "She has a strong ____ for classical music.",
+      "options": [
+        "preference",
+        "pressure",
+        "presence",
+        "prescription"
+      ],
+      "answer": 0,
+      "explanation": "have a preference for... 是固定搭配，意为“偏爱……”；presence 是“出席、存在”。"
+    },
+    {
+      "type": "词汇",
+      "format": "sentence",
+      "question": "The scientist's theory was eventually ____ by further experiments.",
+      "options": [
+        "confessed",
+        "confined",
+        "confirmed",
+        "confused"
+      ],
+      "answer": 2,
+      "explanation": "confirm 表示“证实”；be confirmed by further experiments 意为“被进一步实验证实”。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "If I ____ your address, I would have written to you last week.",
+      "options": [
+        "knew",
+        "have known",
+        "had known",
+        "know"
+      ],
+      "answer": 2,
+      "explanation": "与过去事实相反的虚拟条件句：从句用 had done，主句用 would have done。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "____ from the top of the hill, the city looks like a huge garden.",
+      "options": [
+        "Seeing",
+        "See",
+        "To see",
+        "Seen"
+      ],
+      "answer": 3,
+      "explanation": "the city 与 see 之间是被动关系，故用过去分词 Seen 作状语。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "Not until he got home ____ that he had left his keys in the office.",
+      "options": [
+        "he realized",
+        "did he realize",
+        "realized he",
+        "he did realize"
+      ],
+      "answer": 1,
+      "explanation": "Not until 置于句首时，主句要用部分倒装，即“助动词 + 主语 + 谓语”。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "This is the very book ____ I have been looking for.",
+      "options": [
+        "who",
+        "which",
+        "that",
+        "what"
+      ],
+      "answer": 2,
+      "explanation": "先行词被 the very 修饰时，关系代词通常只用 that。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "By the end of last term, we ____ over 2,000 English words.",
+      "options": [
+        "were learning",
+        "have learned",
+        "had learned",
+        "learn"
+      ],
+      "answer": 2,
+      "explanation": "By the end of last term 表示过去的时间点，动作在此之前完成，需用过去完成时。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "Neither the teacher nor the students ____ aware of the sudden change.",
+      "options": [
+        "were",
+        "has been",
+        "is",
+        "was"
+      ],
+      "answer": 0,
+      "explanation": "neither...nor... 连接并列主语时遵循就近原则，谓语与 students 保持一致，用复数 were。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "The problem is ____ complicated than we expected.",
+      "options": [
+        "far more",
+        "more much",
+        "very more",
+        "much"
+      ],
+      "answer": 0,
+      "explanation": "比较级 complicated 前可用 far/much 修饰，此处需要同时表达比较级，故用 far more。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "You ____ have told me earlier; I could have helped you.",
+      "options": [
+        "would",
+        "need",
+        "must",
+        "should"
+      ],
+      "answer": 3,
+      "explanation": "should have done 表示“本来应该做却没有做”，常带有责备或遗憾的语气。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "He insisted that the meeting ____ put off until next week.",
+      "options": [
+        "was",
+        "be",
+        "is",
+        "will be"
+      ],
+      "answer": 1,
+      "explanation": "insist 表示“坚持要求”时，从句用 (should) + 动词原形；meeting 与 put off 是被动关系，故用 be put off。"
+    },
+    {
+      "type": "语法",
+      "format": "sentence",
+      "question": "____ hard he tried, he could not solve the problem.",
+      "options": [
+        "Whatever",
+        "However",
+        "Wherever",
+        "Whenever"
+      ],
+      "answer": 1,
+      "explanation": "however + 形容词/副词 + 主语 + 谓语，可引导让步状语从句，意为“无论多么……”。"
+    }
+  ];
+
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const TOTAL_QUESTIONS = questions.length;
+  const FEEDBACK_HOLD_MS = 600;
+
+  const levelRules = [
+    {
+      min: 28,
+      max: 30,
+      emoji: '🏆',
+      title: '六级天选之子 · 词汇核武库',
+      comment: '建议直接把六级准考证裱起来挂墙上，你已经不需要它来证明什么了。',
+      advice: '保持手感，考前刷两套真题熟悉题型即可。'
+    },
+    {
+      min: 24,
+      max: 27,
+      emoji: '🎯',
+      title: 'CET-6 准过选手 · 词汇中产',
+      comment: '你和六级证书之间，只差一个考试当天没睡过头。',
+      advice: '重点补一下形近词辨析，这是你唯一的破绽。'
+    },
+    {
+      min: 19,
+      max: 23,
+      emoji: '🧭',
+      title: '六级边缘游走者 · 半桶水但晃得响',
+      comment: '词汇量刚好够你在考场上认全题目，但不太够认出答案。',
+      advice: '把真题里出现的高频词整理成表，每天过一遍，一周见效。'
+    },
+    {
+      min: 13,
+      max: 18,
+      emoji: '📚',
+      title: '词汇困难户 · 建议先和单词书谈个恋爱',
+      comment: '你和单词的关系，还停留在“加了好友但从不聊天”。',
+      advice: '别再从头背 abandon 了，直接从真题高频词表开始，性价比最高。'
+    },
+    {
+      min: 7,
+      max: 12,
+      emoji: '💤',
+      title: '英语绝缘体 · 词汇正在深度休眠',
+      comment: '你的词汇库正在冬眠，是时候用真题把它摇醒了。',
+      advice: '每天 30 个核心词 + 1 篇阅读，先建立最小的正反馈循环。'
+    },
+    {
+      min: 0,
+      max: 6,
+      emoji: '🫠',
+      title: 'abandon 终身荣誉会员',
+      comment: '你唯一记得的词是 abandon，而它似乎也在劝你 abandon。',
+      advice: '从初中词汇表重新开始，别慌，及格线离你没那么远。'
+    }
+  ];
+
+  const state = {
+    screen: 'start',
+    currentIndex: 0,
+    answers: new Array(TOTAL_QUESTIONS).fill(null),
+    isLocked: false,
+    isTransitioning: false,
+    feedbackTimer: null
+  };
+
+  const screenNodes = {
+    start: document.getElementById('startScreen'),
+    quiz: document.getElementById('quizScreen'),
+    result: document.getElementById('resultScreen')
+  };
+
+  const elements = {
+    startButton: document.getElementById('startButton'),
+    questionCard: document.getElementById('questionCard'),
+    questionNumber: document.getElementById('questionNumber'),
+    questionType: document.getElementById('questionType'),
+    progressTrack: document.getElementById('progressTrack'),
+    progressFill: document.getElementById('progressFill'),
+    questionContent: document.getElementById('questionContent'),
+    quizStatus: document.getElementById('quizStatus'),
+    resultContent: document.getElementById('resultContent')
+  };
+
+  /* ------------------------------------------------------------------
+     小工具
+  ------------------------------------------------------------------ */
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => {
+      const entities = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+      return entities[character];
+    });
+  }
+
+  // 空格用主色下划线呈现，同时给读屏器保留“空格”提示。
+  function formatQuestionText(text) {
+    return escapeHtml(text).replace(
+      /_{3,}/g,
+      '<span class="blank" aria-hidden="true"></span><span class="sr-only">空格</span>'
+    );
+  }
+
+  function padNumber(number) {
+    return String(number).padStart(2, '0');
+  }
+
+  function createEmptyAnswers() {
+    return new Array(TOTAL_QUESTIONS).fill(null);
+  }
+
+  function clearFeedbackTimer() {
+    if (state.feedbackTimer !== null) {
+      window.clearTimeout(state.feedbackTimer);
+      state.feedbackTimer = null;
+    }
+  }
+
+  function setActiveScreen(name) {
+    Object.entries(screenNodes).forEach(([key, node]) => {
+      const isActive = key === name;
+      node.classList.toggle('is-active', isActive);
+      node.setAttribute('aria-hidden', String(!isActive));
+    });
+
+    state.screen = name;
+    window.scrollTo(0, 0);
+    screenNodes[name].scrollTop = 0;
+  }
+
+  function resetProgressBar() {
+    // 暂时关掉过渡，避免回到开始页时看到进度条倒着走。
+    elements.progressFill.style.transition = 'none';
+    elements.progressFill.style.width = '0%';
+    void elements.progressFill.offsetWidth;
+    elements.progressFill.style.transition = '';
+    elements.progressTrack.setAttribute('aria-valuenow', '0');
+  }
+
+  function syncProgressBar() {
+    const currentNumber = state.currentIndex + 1;
+    elements.progressFill.style.width = `${(currentNumber / TOTAL_QUESTIONS) * 100}%`;
+    elements.progressTrack.setAttribute('aria-valuenow', String(currentNumber));
+  }
+
+  function waitForCardTransition(propertyName) {
+    return new Promise((resolve) => {
+      function handleTransitionEnd(event) {
+        if (event.target !== elements.questionCard || event.propertyName !== propertyName) {
+          return;
+        }
+        elements.questionCard.removeEventListener('transitionend', handleTransitionEnd);
+        resolve();
+      }
+
+      elements.questionCard.addEventListener('transitionend', handleTransitionEnd);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     渲染题目
+  ------------------------------------------------------------------ */
+  function buildQuestionContent(question) {
+    let stemMarkup = '';
+
+    if (question.format === 'sentence') {
+      stemMarkup = `<h2 class="sentence" id="questionStem" lang="en">${formatQuestionText(question.question)}</h2>`;
+    } else {
+      const stemLanguage = question.format === 'en-zh' ? 'en' : 'zh-CN';
+      stemMarkup = `
+        <h2 class="word-title" id="questionStem" lang="${stemLanguage}">${escapeHtml(question.question)}</h2>
+        <p class="word-hint">${escapeHtml(question.hint || '')}</p>
+      `;
+    }
+
+    const optionLanguage = question.format === 'en-zh' ? 'zh-CN' : 'en';
+    const optionsMarkup = question.options.map((option, index) => `
+      <div class="reveal-item option-wrap" style="--stagger: ${index + 1}">
+        <button class="option" type="button" data-index="${index}" lang="${optionLanguage}">
+          <span class="option-badge">${LETTERS[index]}</span>
+          <span class="option-text">${escapeHtml(option)}</span>
+        </button>
+      </div>
+    `).join('');
+
+    return `
+      <div class="reveal-item stem-reveal" style="--stagger: 0">
+        ${stemMarkup}
+      </div>
+      <div class="options" role="group" aria-labelledby="questionStem">
+        ${optionsMarkup}
+      </div>
+    `;
+  }
+
+  function renderQuestion() {
+    const question = questions[state.currentIndex];
+    const questionNumber = state.currentIndex + 1;
+
+    elements.questionNumber.textContent = String(questionNumber);
+    elements.questionType.textContent = question.type;
+    elements.progressTrack.setAttribute('aria-valuemax', String(TOTAL_QUESTIONS));
+    elements.progressTrack.setAttribute('aria-valuenow', String(questionNumber));
+    elements.questionContent.innerHTML = buildQuestionContent(question);
+    elements.questionContent.scrollTop = 0;
+    elements.quizStatus.textContent = `第 ${questionNumber} 题，${question.type}。`;
+
+    state.isLocked = false;
+  }
+
+  /* ------------------------------------------------------------------
+     题卡切换
+  ------------------------------------------------------------------ */
+  function prepareCardForEntry() {
+    elements.questionCard.classList.remove(
+      'card-prepare',
+      'card-enter',
+      'card-leave',
+      'card-finish',
+      'card-settle',
+      'is-revealed',
+      'locked'
+    );
+    elements.questionCard.classList.add('card-prepare');
+    // 先写入右侧 60px 的初始位置，再入下一帧触发位移动画。
+    void elements.questionCard.offsetWidth;
+  }
+
+  function handleCardSettleEnd(event) {
+    if (event.target !== elements.questionCard || event.animationName !== 'cardSettle') {
+      return;
+    }
+    elements.questionCard.classList.remove('card-settle');
+    elements.questionCard.removeEventListener('animationend', handleCardSettleEnd);
+  }
+
+  function enterCard() {
+    const enterFinished = waitForCardTransition('transform');
+
+    // 旧卡已隐去；移除预备状态，整张新卡从右侧 60px 归位。
+    elements.questionCard.classList.remove('card-prepare');
+    elements.questionCard.classList.add('card-enter');
+
+    // 进度条与题卡入场同步增长，让 0.3s 的宽度过渡真正可见。
+    window.requestAnimationFrame(() => {
+      if (state.screen === 'quiz') {
+        syncProgressBar();
+      }
+    });
+
+    return enterFinished.then(() => {
+      elements.questionCard.classList.remove('card-enter');
+      elements.questionCard.addEventListener('animationend', handleCardSettleEnd);
+      elements.questionCard.classList.add('card-settle');
+
+      // 卡片归位后，再让题干与四个选项以 40ms 的间隔依次出现。
+      elements.questionCard.classList.add('is-revealed');
+      state.isTransitioning = false;
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     答题交互
+  ------------------------------------------------------------------ */
+  function handleCardClick(event) {
+    const option = event.target.closest('.option');
+
+    if (!option || state.screen !== 'quiz' || state.isLocked || state.isTransitioning) {
+      return;
+    }
+
+    const selectedIndex = Number(option.dataset.index);
+
+    if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= 4) {
+      return;
+    }
+
+    selectAnswer(selectedIndex);
+  }
+
+  function selectAnswer(selectedIndex) {
+    const question = questions[state.currentIndex];
+    const isCorrect = selectedIndex === question.answer;
+
+    state.isLocked = true;
+    state.answers[state.currentIndex] = selectedIndex;
+    elements.questionCard.classList.add('locked');
+
+    const optionNodes = Array.from(elements.questionContent.querySelectorAll('.option'));
+
+    optionNodes.forEach((option, index) => {
+      option.setAttribute('aria-disabled', 'true');
+
+      if (index === question.answer) {
+        option.classList.add('is-correct');
+      }
+
+      if (index === selectedIndex && !isCorrect) {
+        option.classList.add('is-wrong');
+      }
+    });
+
+    elements.quizStatus.textContent = isCorrect
+      ? '回答正确。'
+      : `回答错误。正确答案是 ${LETTERS[question.answer]}：${question.options[question.answer]}。`;
+
+    // 保留 600ms 的对错反馈，再进入下一题。
+    state.feedbackTimer = window.setTimeout(() => {
+      state.feedbackTimer = null;
+      advanceAfterAnswer();
+    }, FEEDBACK_HOLD_MS);
+  }
+
+  async function advanceAfterAnswer() {
+    if (state.isTransitioning || state.screen !== 'quiz') {
+      return;
+    }
+
+    state.isTransitioning = true;
+
+    // 最后一题：淡出上移，然后揭晓结果。
+    if (state.currentIndex === TOTAL_QUESTIONS - 1) {
+      elements.questionCard.classList.remove('card-settle', 'card-enter');
+      elements.questionCard.classList.add('card-finish');
+      await waitForCardTransition('opacity');
+
+      renderResults();
+      setActiveScreen('result');
+      state.isTransitioning = false;
+      return;
+    }
+
+    // 普通切题：旧卡左移淡出，再做新卡入场。
+    elements.questionCard.classList.remove('card-settle', 'card-enter');
+    elements.questionCard.classList.add('card-leave');
+    await waitForCardTransition('transform');
+
+    state.currentIndex += 1;
+    prepareCardForEntry();
+    renderQuestion();
+    await enterCard();
+  }
+
+  /* ------------------------------------------------------------------
+     开始 / 重置
+  ------------------------------------------------------------------ */
+  function startQuiz() {
+    if (state.screen !== 'start') {
+      return;
+    }
+
+    clearFeedbackTimer();
+    state.currentIndex = 0;
+    state.answers = createEmptyAnswers();
+    state.isLocked = false;
+    state.isTransitioning = true;
+
+    setActiveScreen('quiz');
+    resetProgressBar();
+    prepareCardForEntry();
+    renderQuestion();
+    enterCard();
+  }
+
+  function restartQuiz() {
+    clearFeedbackTimer();
+    state.currentIndex = 0;
+    state.answers = createEmptyAnswers();
+    state.isLocked = false;
+    state.isTransitioning = false;
+
+    elements.questionCard.classList.remove(
+      'card-prepare',
+      'card-enter',
+      'card-leave',
+      'card-finish',
+      'card-settle',
+      'is-revealed',
+      'locked'
+    );
+    elements.questionNumber.textContent = '1';
+    elements.questionType.textContent = '词汇';
+    elements.questionContent.innerHTML = '';
+    elements.quizStatus.textContent = '';
+    elements.resultContent.innerHTML = '';
+    resetProgressBar();
+    setActiveScreen('start');
+  }
+
+  /* ------------------------------------------------------------------
+     结果页
+  ------------------------------------------------------------------ */
+  function getLevel(correctCount) {
+    return levelRules.find((level) => correctCount >= level.min && correctCount <= level.max)
+      || levelRules[levelRules.length - 1];
+  }
+
+  function getQuestionLanguage(question) {
+    return question.format === 'zh-en' ? 'zh-CN' : 'en';
+  }
+
+  // 按“ · ”或空格拆成整行，避免“选/手”这类词被随机拆到两行。
+  function buildLevelTitleMarkup(level) {
+    const hasSeparator = level.title.includes(' · ');
+    const chunks = hasSeparator ? level.title.split(' · ') : level.title.split(' ');
+    const longestChunk = Math.max(...chunks.map((chunk) => [...chunk].length));
+    const sizeClass = longestChunk > 10 ? ' is-long' : '';
+
+    const lines = chunks.map((chunk, index) => {
+      const suffix = hasSeparator && index === 0 ? ' · ' : '';
+      return `<span class="title-line">${escapeHtml(chunk + suffix)}</span>`;
+    }).join('');
+
+    return `<h2 class="level-title${sizeClass}" id="resultTitle" aria-label="${escapeHtml(level.title)}">${lines}</h2>`;
+  }
+
+  function buildWrongAnswersMarkup(wrongAnswers) {
+    const items = wrongAnswers.map(({ question, index, selectedIndex }) => {
+      const selectedText = selectedIndex === null
+        ? '未作答'
+        : `${LETTERS[selectedIndex]} · ${escapeHtml(question.options[selectedIndex])}`;
+      const correctText = `${LETTERS[question.answer]} · ${escapeHtml(question.options[question.answer])}`;
+
+      return `
+        <article class="review-item">
+          <div class="review-item-head">
+            <span class="review-number">第 ${padNumber(index + 1)} 题</span>
+            <span class="review-type">${escapeHtml(question.type)}</span>
+          </div>
+          <p class="review-question" lang="${getQuestionLanguage(question)}">${formatQuestionText(question.question)}</p>
+          <div class="answer-grid">
+            <div class="answer-row">
+              <span class="answer-label">你的答案</span>
+              <span class="answer-value is-wrong">${selectedText}</span>
+            </div>
+            <div class="answer-row">
+              <span class="answer-label">正确答案</span>
+              <span class="answer-value is-correct">${correctText}</span>
+            </div>
+          </div>
+          <p class="review-explanation"><strong>解析：</strong>${escapeHtml(question.explanation)}</p>
+        </article>
+      `;
+    }).join('');
+
+    return `
+      <details class="review-panel">
+        <summary>
+          <span class="review-summary">
+            <span>查看错题解析</span>
+            <span class="wrong-count">${wrongAnswers.length}</span>
+          </span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="review-list">${items}</div>
+      </details>
+    `;
+  }
+
+  function renderResults() {
+    const correctCount = state.answers.reduce((count, answer, index) => {
+      return count + (answer === questions[index].answer ? 1 : 0);
+    }, 0);
+    const accuracy = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+    const level = getLevel(correctCount);
+
+    const wrongAnswers = [];
+    questions.forEach((question, index) => {
+      const selectedIndex = state.answers[index];
+      if (selectedIndex !== question.answer) {
+        wrongAnswers.push({ question, index, selectedIndex });
+      }
+    });
+
+    const reviewMarkup = wrongAnswers.length > 0
+      ? buildWrongAnswersMarkup(wrongAnswers)
+      : `
+        <div class="perfect-note">
+          <span class="perfect-check" aria-hidden="true">✓</span>
+          <p>全对，本次没有错题。</p>
+        </div>
+      `;
+
+    elements.resultContent.innerHTML = `
+      <article class="result-card" aria-labelledby="resultTitle">
+        <div class="result-hero">
+          <div class="result-emoji" aria-hidden="true">${level.emoji}</div>
+          <p class="result-kicker">本次答对</p>
+          <div class="result-score">
+            <strong>${correctCount}</strong>
+            <span>/ ${TOTAL_QUESTIONS}</span>
+          </div>
+          <p class="result-accuracy">正确率 <strong>${accuracy}%</strong></p>
+        </div>
+
+        <div class="result-divider" aria-hidden="true"></div>
+
+        <p class="result-label">你的等级称号</p>
+        ${buildLevelTitleMarkup(level)}
+        <p class="level-comment">${escapeHtml(level.comment)}</p>
+
+        <div class="advice-box">
+          <p class="advice-label">复习建议</p>
+          <p class="advice-text">${escapeHtml(level.advice)}</p>
+        </div>
+
+        ${reviewMarkup}
+
+        <button class="retry-button" type="button" data-action="restart">
+          <span class="retry-icon" aria-hidden="true">↻</span>
+          <span>再测一次</span>
+        </button>
+      </article>
+      <p class="result-footnote">CET-6 考前能力自测 · 结果仅供自测参考</p>
+    `;
+  }
+
+  function handleResultClick(event) {
+    const restartButton = event.target.closest('[data-action="restart"]');
+    if (restartButton) {
+      restartQuiz();
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     初始化
+  ------------------------------------------------------------------ */
+  elements.startButton.addEventListener('click', startQuiz);
+  elements.questionCard.addEventListener('click', handleCardClick);
+  elements.resultContent.addEventListener('click', handleResultClick);
+
+  // 保证初次进入时 aria-hidden 与可见页面一致。
+  setActiveScreen('start');
+})();
+</script>
+</body>
+</html>
